@@ -41,6 +41,7 @@ const GAME_TYPES = {
     tiebreakers: ['pontos', 'vitorias', 'admin'],
     requireAllMatches: false,
     hasStatistics: false,
+    thirdPlace: true, // single-elimination playoffs add a third-place match
     penaltyResolution: false,
     columns: {
       empates: false,

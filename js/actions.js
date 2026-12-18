@@ -559,7 +559,7 @@ function _executeIniciarPlayoffsWithTabela(state, formatId, tabela) {
   const format = PlayoffFormats.get(formatId);
   const classified = tabela.slice(0, format.classified);
   state.playoffs.formato = format.id;
-  state.playoffs.matches = format.defaultMatches();
+  state.playoffs.matches = format.defaultMatches({ thirdPlace: thirdPlaceEnabled(state.campeonato.gameType, format) });
   format.generateBracket(classified, state.playoffs.matches);
   state.playoffs.status = 'andamento';
   state.campeonato.status = 'playoffs';

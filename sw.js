@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'amlabs-static-v3';
+const STATIC_CACHE = 'amlabs-static-v4';
 const FONT_CACHE = 'amlabs-fonts-v2';
 const FIREBASE_SDK_CACHE = 'amlabs-firebase-sdk-v2';
 

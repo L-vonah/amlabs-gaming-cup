@@ -3390,3 +3390,58 @@ body.has-dev-banner {
 }
 
 
+
+/* =============================================
+   Third-place match (single elimination, pool)
+   Same building blocks as the other matches, one step down in weight.
+   Under the final on desktop; above it on mobile, where it is played first.
+   ============================================= */
+.bracket-final-col {
+  grid-row: 2 / 4;
+  display: grid;
+  grid-template-rows: subgrid;
+}
+
+.bracket-final-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.bracket-third {
+  margin-top: 28px;
+}
+
+.phase-label-third {
+  font-size: .62rem;
+  color: var(--color-text-dim);
+}
+
+.bracket-match.third-match {
+  border-left: 3px solid var(--color-text-dim);
+  background: var(--color-surface);
+}
+
+.bracket-match.third-match .bracket-slot {
+  min-height: 38px;
+  padding: 7px 12px;
+  font-size: .85rem;
+}
+
+.bracket-match.third-match .bracket-slot-name {
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .bracket-final-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    padding-top: 16px;
+  }
+  .bracket-third {
+    order: -1;
+    margin-top: 0;
+  }
+}

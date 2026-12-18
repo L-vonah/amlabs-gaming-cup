@@ -79,6 +79,31 @@ function _connector() {
   </div>`;
 }
 
+function _loserOf(m) {
+  if (!m || !m.vencedor) return null;
+  return m.vencedor === m.timeA ? m.timeB : m.timeA;
+}
+
+// Third-place match: exists only when its key is in matches (created at playoff
+// start for game types with thirdPlace). Older tournaments never have it.
+function thirdPlaceEnabled(gameType, format) {
+  return !!(format && format.supportsThirdPlace && getGameType(gameType).thirdPlace);
+}
+
+// Final column with the third-place match under it (desktop) or above it (mobile).
+// The subgrid keeps the final aligned with the semifinal connector.
+function _finalWithThirdHTML(state, m, finalId, thirdId, column) {
+  return `<div class="bracket-final-col" style="grid-column:${column}">
+    <div class="bracket-final-cell">
+      ${_matchHTML(state, m, finalId, 'grand', 'Vencedor SF1', 'Vencedor SF2')}
+    </div>
+    <div class="bracket-third">
+      <div class="phase-label phase-label-third">Disputa de 3º lugar</div>
+      ${_matchHTML(state, m, thirdId, 'third', 'Perdedor SF1', 'Perdedor SF2')}
+    </div>
+  </div>`;
+}
+
 function _gfSlotHTML(state, matches, matchId, slot, badge, badgeBg, badgeColor, previewLabel) {
   const m = matches ? matches[matchId] : null;
   const teamId = m ? m['time' + slot] : null;
@@ -965,12 +990,18 @@ const FORMAT_SINGLE_ELIM_4 = {
     { from: 1, to: 4, cssClass: 'tier-qualified', label: 'Semifinal', color: '#00b894' }
   ],
 
-  defaultMatches() {
-    return {
+  supportsThirdPlace: true,
+
+  defaultMatches(opts) {
+    const matches = {
       'se-sf1': _newMatch('se-sf1', 'Semifinal 1', '1º vs 4º'),
       'se-sf2': _newMatch('se-sf2', 'Semifinal 2', '2º vs 3º'),
       'se-final': _newMatch('se-final', 'Final', 'Vencedor SF1 vs Vencedor SF2')
     };
+    if (opts && opts.thirdPlace) {
+      matches['se-third'] = _newMatch('se-third', 'Disputa de 3º lugar', 'Perdedor SF1 vs Perdedor SF2');
+    }
+    return matches;
   },
 
   generateBracket(teams, matches) {
@@ -986,10 +1017,18 @@ const FORMAT_SINGLE_ELIM_4 = {
     const final_ = matches['se-final'];
     if (sf1.vencedor) final_.timeA = sf1.vencedor;
     if (sf2.vencedor) final_.timeB = sf2.vencedor;
+    const third = matches['se-third'];
+    if (third) {
+      if (sf1.vencedor) third.timeA = _loserOf(sf1);
+      if (sf2.vencedor) third.timeB = _loserOf(sf2);
+    }
   },
 
   resetDownstream(matches, matchId) {
-    if (matchId === 'se-sf1' || matchId === 'se-sf2') { _clearMatchFull(matches['se-final']); }
+    if (matchId === 'se-sf1' || matchId === 'se-sf2') {
+      _clearMatchFull(matches['se-final']);
+      if (matches['se-third']) _clearMatchFull(matches['se-third']);
+    }
   },
 
   isGrandFinal(matchId) { return matchId === 'se-final'; },
@@ -1001,17 +1040,19 @@ const FORMAT_SINGLE_ELIM_4 = {
     const map = {
       'se-sf1': { bracket: 'Semifinal', color: '#6c5ce7' },
       'se-sf2': { bracket: 'Semifinal', color: '#6c5ce7' },
-      'se-final': { bracket: 'Final', color: '#f9a825' }
+      'se-final': { bracket: 'Final', color: '#f9a825' },
+      'se-third': { bracket: '3º lugar', color: '#b2bec3' }
     };
     return map[matchId] || { bracket: '', color: '#636e72' };
   },
 
-  matchImportanceOrder: ['se-final', 'se-sf1', 'se-sf2'],
+  matchImportanceOrder: ['se-final', 'se-sf1', 'se-sf2', 'se-third'],
 
   miniBracketEntries: [
     { matchId: 'se-sf1', phase: 'SF1', color: '#6c5ce7' },
     { matchId: 'se-sf2', phase: 'SF2', color: '#6c5ce7' },
-    { matchId: 'se-final', phase: 'Final', color: '#f9a825' }
+    { matchId: 'se-final', phase: 'Final', color: '#f9a825' },
+    { matchId: 'se-third', phase: '3º', color: '#b2bec3' }
   ],
 
   previewSlots: [
@@ -1028,10 +1069,11 @@ const FORMAT_SINGLE_ELIM_4 = {
     ]}
   ],
 
-  renderBracketHTML(state) {
+  renderBracketHTML(state, opts) {
     const m = state ? state.playoffs.matches : null;
+    const showThird = m ? !!m['se-third'] : !!(opts && opts.thirdPlace);
     return `<div class="bracket-container">
-      <div style="display:grid;grid-template-columns:1fr 48px 1fr;grid-template-rows:auto 1fr;min-width:600px">
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;grid-template-rows:auto 1fr${showThird ? ' auto' : ''};min-width:600px">
         <div style="align-self:end">${_phaseHeader('Semifinais')}</div>
         <div></div>
         <div style="align-self:end"><div class="phase-label" style="color:var(--color-champion);border-bottom-color:rgba(249,168,37,.3)">Final</div></div>
@@ -1042,9 +1084,9 @@ const FORMAT_SINGLE_ELIM_4 = {
         <div style="display:flex;align-items:center;justify-content:center">
           ${_connector()}
         </div>
-        <div style="display:flex;flex-direction:column;gap:16px;justify-content:center">
+        ${showThird ? _finalWithThirdHTML(state, m, 'se-final', 'se-third', 3) : `<div style="display:flex;flex-direction:column;gap:16px;justify-content:center">
           ${_matchHTML(state, m, 'se-final', 'grand', 'Vencedor SF1', 'Vencedor SF2')}
-        </div>
+        </div>`}
       </div>
     </div>`;
   },
@@ -1074,7 +1116,8 @@ const FORMAT_SINGLE_ELIM_4 = {
         '<strong>Semifinal 1:</strong> 1º colocado vs 4º colocado.',
         '<strong>Semifinal 2:</strong> 2º colocado vs 3º colocado.',
         'Vencedores das Semifinais disputam a <strong>Final</strong>.',
-        'Derrota = eliminação imediata. Sem segunda chance.'
+        'Derrota = eliminação imediata. Sem segunda chance.',
+        'Na sinuca, os perdedores das semifinais disputam o <strong>3º lugar</strong>.'
       ]
     }
   ]
@@ -1094,8 +1137,10 @@ const FORMAT_SINGLE_ELIM_8 = {
     { from: 1, to: 8, cssClass: 'tier-qualified', label: 'Quartas de Final', color: '#00b894' }
   ],
 
-  defaultMatches() {
-    return {
+  supportsThirdPlace: true,
+
+  defaultMatches(opts) {
+    const matches = {
       'se8-qf1': _newMatch('se8-qf1', 'Quartas 1', '1º vs 8º'),
       'se8-qf2': _newMatch('se8-qf2', 'Quartas 2', '4º vs 5º'),
       'se8-qf3': _newMatch('se8-qf3', 'Quartas 3', '3º vs 6º'),
@@ -1104,6 +1149,10 @@ const FORMAT_SINGLE_ELIM_8 = {
       'se8-sf2': _newMatch('se8-sf2', 'Semifinal 2', 'V QF3 vs V QF4'),
       'se8-final': _newMatch('se8-final', 'Final', 'V SF1 vs V SF2')
     };
+    if (opts && opts.thirdPlace) {
+      matches['se8-third'] = _newMatch('se8-third', 'Disputa de 3º lugar', 'Perdedor SF1 vs Perdedor SF2');
+    }
+    return matches;
   },
 
   generateBracket(teams, matches) {
@@ -1120,6 +1169,11 @@ const FORMAT_SINGLE_ELIM_8 = {
     if (matches['se8-qf4'].vencedor) matches['se8-sf2'].timeB = matches['se8-qf4'].vencedor;
     if (matches['se8-sf1'].vencedor) matches['se8-final'].timeA = matches['se8-sf1'].vencedor;
     if (matches['se8-sf2'].vencedor) matches['se8-final'].timeB = matches['se8-sf2'].vencedor;
+    const third = matches['se8-third'];
+    if (third) {
+      if (matches['se8-sf1'].vencedor) third.timeA = _loserOf(matches['se8-sf1']);
+      if (matches['se8-sf2'].vencedor) third.timeB = _loserOf(matches['se8-sf2']);
+    }
   },
 
   resetDownstream(matches, matchId) {
@@ -1132,6 +1186,7 @@ const FORMAT_SINGLE_ELIM_8 = {
       'se8-sf2': ['se8-final']
     };
     (deps[matchId] || []).forEach(id => _clearMatchFull(matches[id]));
+    if (matches['se8-third'] && deps[matchId]) _clearMatchFull(matches['se8-third']);
   },
 
   isGrandFinal(matchId) { return matchId === 'se8-final'; },
@@ -1149,19 +1204,21 @@ const FORMAT_SINGLE_ELIM_8 = {
       'se8-qf4': { bracket: 'Quartas', color: '#00b894' },
       'se8-sf1': { bracket: 'Semifinal', color: '#6c5ce7' },
       'se8-sf2': { bracket: 'Semifinal', color: '#6c5ce7' },
-      'se8-final': { bracket: 'Final', color: '#f9a825' }
+      'se8-final': { bracket: 'Final', color: '#f9a825' },
+      'se8-third': { bracket: '3º lugar', color: '#b2bec3' }
     };
     return map[matchId] || { bracket: '', color: '#636e72' };
   },
 
-  matchImportanceOrder: ['se8-final', 'se8-sf1', 'se8-sf2', 'se8-qf1', 'se8-qf2', 'se8-qf3', 'se8-qf4'],
+  matchImportanceOrder: ['se8-final', 'se8-sf1', 'se8-sf2', 'se8-qf1', 'se8-qf2', 'se8-qf3', 'se8-qf4', 'se8-third'],
 
   miniBracketEntries: [
     { matchId: 'se8-qf1', phase: 'QF1', color: '#00b894' },
     { matchId: 'se8-qf2', phase: 'QF2', color: '#00b894' },
     { matchId: 'se8-sf1', phase: 'SF1', color: '#6c5ce7' },
     { matchId: 'se8-sf2', phase: 'SF2', color: '#6c5ce7' },
-    { matchId: 'se8-final', phase: 'Final', color: '#f9a825' }
+    { matchId: 'se8-final', phase: 'Final', color: '#f9a825' },
+    { matchId: 'se8-third', phase: '3º', color: '#b2bec3' }
   ],
 
   previewSlots: [
@@ -1186,10 +1243,11 @@ const FORMAT_SINGLE_ELIM_8 = {
     ]}
   ],
 
-  renderBracketHTML(state) {
+  renderBracketHTML(state, opts) {
     const m = state ? state.playoffs.matches : null;
+    const showThird = m ? !!m['se8-third'] : !!(opts && opts.thirdPlace);
     return `<div class="bracket-container">
-      <div style="display:grid;grid-template-columns:1fr 48px 1fr 48px 1fr;grid-template-rows:auto 1fr;min-width:800px">
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr 48px 1fr;grid-template-rows:auto 1fr${showThird ? ' auto' : ''};min-width:800px">
         <div style="align-self:end">${_phaseHeader('Quartas de Final')}</div>
         <div></div>
         <div style="align-self:end">${_phaseHeader('Semifinais')}</div>
@@ -1211,9 +1269,9 @@ const FORMAT_SINGLE_ELIM_8 = {
         <div style="display:flex;align-items:center;justify-content:center">
           ${_connector()}
         </div>
-        <div style="display:flex;flex-direction:column;gap:16px;justify-content:center">
+        ${showThird ? _finalWithThirdHTML(state, m, 'se8-final', 'se8-third', 5) : `<div style="display:flex;flex-direction:column;gap:16px;justify-content:center">
           ${_matchHTML(state, m, 'se8-final', 'grand', 'Vencedor SF1', 'Vencedor SF2')}
-        </div>
+        </div>`}
       </div>
     </div>`;
   },
@@ -1242,7 +1300,8 @@ const FORMAT_SINGLE_ELIM_8 = {
         '<strong>QF:</strong> 1º vs 8º, 4º vs 5º, 3º vs 6º, 2º vs 7º.',
         'Vencedores das Quartas disputam as <strong>Semifinais</strong>.',
         'Vencedores das Semifinais disputam a <strong>Final</strong>.',
-        'Derrota = eliminação imediata. Sem segunda chance.'
+        'Derrota = eliminação imediata. Sem segunda chance.',
+        'Na sinuca, os perdedores das semifinais disputam o <strong>3º lugar</strong>.'
       ]
     }
   ]
@@ -1275,5 +1334,6 @@ window.PlayoffFormats = {
   FORMATS: PLAYOFF_FORMATS,
   DEFAULT: DEFAULT_PLAYOFF_FORMAT,
   get: getPlayoffFormat,
-  getSelected: getSelectedFormat
+  getSelected: getSelectedFormat,
+  thirdPlaceEnabled
 };

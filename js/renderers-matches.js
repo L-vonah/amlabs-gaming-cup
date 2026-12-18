@@ -344,7 +344,7 @@ function renderBracket() {
     // Show preview bracket with generic names (no state passed)
     const selectedId = _getSelectedFormatId();
     const previewFormat = PlayoffFormats.get(selectedId);
-    container.innerHTML = previewFormat.renderBracketHTML(null);
+    container.innerHTML = previewFormat.renderBracketHTML(null, { thirdPlace: thirdPlaceEnabled(state.campeonato.gameType, previewFormat) });
     if (infoContainer) infoContainer.innerHTML = _renderInfoCards(previewFormat);
   } else {
     // Show live bracket with real team data
@@ -433,7 +433,7 @@ function onFormatChange() {
   const container = document.getElementById('bracketContainer');
   const infoContainer = document.getElementById('bracketInfoCards');
   const previewFormat = PlayoffFormats.get(selectedId);
-  if (container) container.innerHTML = previewFormat.renderBracketHTML(null);
+  if (container) container.innerHTML = previewFormat.renderBracketHTML(null, { thirdPlace: thirdPlaceEnabled(state.campeonato.gameType, previewFormat) });
   if (infoContainer) infoContainer.innerHTML = _renderInfoCards(previewFormat);
   // Update classification colors
   if (window.Renderers && window.Renderers.classificacao) Renderers.classificacao();

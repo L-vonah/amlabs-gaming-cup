@@ -90,13 +90,20 @@
   color: var(--fn-muted);
 }
 
-/* Bracket: same tree as the bracket page (semis stacked, connector, final centered) */
+/* Bracket: same tree as the bracket page. Rounds left to right joined by
+   elbow lines; every cell in a round shares the row height equally, so each
+   match sits exactly between the two it comes from. */
 .fn-bracket {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
   row-gap: 14px;
   margin-top: clamp(32px, 5vw, 56px);
+}
+
+.fn-round {
+  grid-row: 1 / 3;
+  display: grid;
+  grid-template-rows: subgrid;
 }
 
 .fn-phase {
@@ -114,7 +121,7 @@
   color: var(--fn-ink);
 }
 
-.fn-phase-final { color: var(--fn-lamp); }
+.fn-round-final .fn-phase { color: var(--fn-lamp); }
 
 .fn-chip {
   display: inline-flex;
@@ -139,16 +146,17 @@
   background: var(--fn-lamp);
 }
 
-.fn-semis {
+.fn-round-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 
-.fn-final-col {
+.fn-cell {
+  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  padding: 8px 0;
 }
 
 .fn-match {
@@ -171,30 +179,63 @@
 }
 .fn-slot + .fn-slot { border-top: 1px solid var(--fn-line); }
 
-/* Elbow lines from each semifinal's center to the final's center */
-.fn-link { position: relative; }
-.fn-link::before,
-.fn-link::after {
+.fn-link {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.fn-elbow {
+  position: relative;
+  flex: 1;
+}
+.fn-elbow::before,
+.fn-elbow::after {
   content: '';
   position: absolute;
   border-color: rgba(243, 238, 228, 0.3);
   border-style: solid;
   border-width: 0;
 }
-.fn-link::before {
+.fn-elbow::before {
   left: 0;
   width: 50%;
-  top: calc((100% - 16px) / 4);
-  bottom: calc((100% - 16px) / 4);
+  top: 25%;
+  bottom: 25%;
   border-width: 1.5px 1.5px 1.5px 0;
   border-radius: 0 10px 10px 0;
 }
-.fn-link::after {
+.fn-elbow::after {
   left: 50%;
   right: 0;
   top: 50%;
   border-top-width: 1.5px;
 }
+
+/* Third place: under the final, one step down in size and color */
+.fn-third {
+  grid-row: 3;
+  margin-top: 14px;
+}
+
+.fn-phase-third {
+  min-height: 0;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+  color: var(--fn-muted);
+}
+
+.fn-match-third {
+  border-left-color: rgba(243, 238, 228, 0.25);
+  background: rgba(0, 0, 0, 0.12);
+}
+.fn-match-third .fn-slot { min-height: 42px; padding: 8px 14px; gap: 10px; }
+.fn-match-third .fn-name { font-size: 0.9rem; font-weight: 500; }
+.fn-match-third .fn-ball { width: 22px; height: 22px; }
+.fn-match-third .fn-ball > span { width: 12px; height: 12px; font-size: 0.55rem; }
+.fn-match-third .fn-slot.is-winner { background: rgba(243, 238, 228, 0.06); }
+.fn-match-third .fn-slot.is-winner .fn-name { color: var(--fn-ink); }
+.fn-match-third .fn-check { color: var(--fn-muted); }
 
 .fn-name {
   flex: 1;
@@ -226,6 +267,7 @@
 /* Flat balls */
 .fn-ball {
   flex: none;
+  box-shadow: 0 0 0 1px rgba(243, 238, 228, 0.18);
   display: grid;
   place-items: center;
   width: 28px;
@@ -275,7 +317,7 @@
   .fn-intro .fn-eight { animation: none; }
 }
 
-/* Mobile: semifinals, then the final; connector hidden */
+/* Mobile: rounds stack in order, third place before the final; connectors hidden */
 @media (max-width: 760px) {
   .fn-eight {
     top: -30px;
@@ -284,11 +326,12 @@
   }
   .fn-eight > span { font-size: 2.2rem; }
   .fn-overline { max-width: 60%; }
-  .fn-bracket { grid-template-columns: 1fr; row-gap: 12px; }
-  .fn-phase-gap,
+  .fn-bracket { display: flex; flex-direction: column; gap: 18px; }
+  .fn-round { display: block; }
   .fn-link { display: none; }
-  .fn-phase { order: 1; }
-  .fn-semis { order: 2; }
-  .fn-phase-final { order: 3; margin-top: 12px; }
-  .fn-final-col { order: 4; }
+  .fn-cell { padding: 6px 0; }
+  .fn-phase { margin-bottom: 6px; }
+  /* The third-place match is played before the final, so it comes first here */
+  .fn-third { order: 1; margin-top: 0; }
+  .fn-round-final { order: 2; }
 }

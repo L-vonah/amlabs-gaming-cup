@@ -9,8 +9,33 @@
 
 const FINAL_NIGHT_TOURNAMENTS = ['28587521-23b3-4610-b042-68755d609bee'];
 
-// Official pool ball colors; seeds 1-4 play with balls 1-4.
-const FINAL_NIGHT_BALL_COLORS = { 1: '#f2b705', 2: '#2563c9', 3: '#d23a2f', 4: '#6a3aa0' };
+// Official pool ball colors; each seed plays with its ball number.
+const FINAL_NIGHT_BALL_COLORS = {
+  1: '#f2b705', 2: '#2563c9', 3: '#d23a2f', 4: '#6a3aa0',
+  5: '#ea7a1e', 6: '#1f8a52', 7: '#8a2433', 8: '#0a0a0a'
+};
+
+// Bracket shape per format: rounds left to right, seeds per first-round slot.
+const FINAL_NIGHT_LAYOUTS = {
+  'single-elim-4': {
+    rounds: [
+      { label: 'Semifinais', ids: ['se-sf1', 'se-sf2'], seeds: [[1, 4], [2, 3]] },
+      { label: 'Final', ids: ['se-final'] }
+    ],
+    third: 'se-third'
+  },
+  'single-elim-8': {
+    rounds: [
+      { label: 'Quartas de final', ids: ['se8-qf1', 'se8-qf2', 'se8-qf3', 'se8-qf4'], seeds: [[1, 8], [4, 5], [3, 6], [2, 7]] },
+      { label: 'Semifinais', ids: ['se8-sf1', 'se8-sf2'] },
+      { label: 'Final', ids: ['se8-final'] }
+    ],
+    third: 'se8-third'
+  }
+};
+
+const FINAL_NIGHT_ROUND_NAMES = { 'Quartas de final': 'das quartas', 'Semifinais': 'da semifinal' };
+const FINAL_NIGHT_MATCH_NAMES = { 'Quartas de final': 'Quartas', 'Semifinais': 'Semifinal' };
 
 let _finalNightAnimated = false;
 
@@ -29,54 +54,97 @@ function _fnDuplaName(time) {
 // ------------------------------------------------------------------
 
 function buildFinalNightView(state) {
-  const status = state.campeonato.status;
-  const view = { mode: 'projection', nome: state.campeonato.nome || 'Campeonato de Sinuca', notes: [] };
-  const side = (time, seed, meta) => time ? { seed, name: _fnDuplaName(time), meta: meta || '' } : null;
+  const formatId = state.playoffs.formato;
+  const layout = FINAL_NIGHT_LAYOUTS[formatId];
+  if (!layout) return null;
 
-  if (status === 'playoffs' || status === 'encerrado') {
-    const m = state.playoffs.matches || {};
-    const seedOf = {};
-    if (m['se-sf1']) { seedOf[m['se-sf1'].timeA] = 1; seedOf[m['se-sf1'].timeB] = 4; }
-    if (m['se-sf2']) { seedOf[m['se-sf2'].timeA] = 2; seedOf[m['se-sf2'].timeB] = 3; }
-    const sideOf = id => id ? side(AppState.getTimeById(state, id), seedOf[id]) : null;
-    const match = (id, label, fallbackA, fallbackB) => {
+  const status = state.campeonato.status;
+  const inPlayoffs = status === 'playoffs' || status === 'encerrado';
+  const m = inPlayoffs ? (state.playoffs.matches || {}) : {};
+  const first = layout.rounds[0];
+  const classified = first.ids.length * 2;
+  const tabela = inPlayoffs ? [] : AppState.calcularClassificacao(state);
+
+  const seedOf = {};
+  if (inPlayoffs) {
+    first.ids.forEach((id, i) => {
+      if (m[id]) { seedOf[m[id].timeA] = first.seeds[i][0]; seedOf[m[id].timeB] = first.seeds[i][1]; }
+    });
+  }
+  const sideById = id => {
+    const t = id ? AppState.getTimeById(state, id) : null;
+    return t ? { seed: seedOf[id], name: _fnDuplaName(t), meta: '' } : null;
+  };
+  const sideBySeed = seed => {
+    const r = tabela[seed - 1];
+    return r ? { seed, name: _fnDuplaName(r), meta: r.pontos + ' pts' } : null;
+  };
+  const winnerKey = x => x && x.vencedor ? (x.vencedor === x.timeA ? 'a' : 'b') : null;
+
+  const rounds = layout.rounds.map((round, ri) => ({
+    label: round.label,
+    matches: round.ids.map((id, mi) => {
       const x = m[id] || {};
-      return {
-        label,
-        a: sideOf(x.timeA), b: sideOf(x.timeB),
-        fallbackA, fallbackB,
-        winner: x.vencedor ? (x.vencedor === x.timeA ? 'a' : 'b') : null
+      const prev = layout.rounds[ri - 1];
+      const fallback = n => prev
+        ? 'Vencedor ' + (FINAL_NIGHT_ROUND_NAMES[prev.label] || '') + ' ' + n
+        : 'A definir';
+      const match = {
+        label: round.ids.length > 1 ? FINAL_NIGHT_MATCH_NAMES[round.label] + ' ' + (mi + 1) : round.label,
+        a: null, b: null,
+        fallbackA: fallback(mi * 2 + 1), fallbackB: fallback(mi * 2 + 2),
+        winner: winnerKey(x)
       };
+      if (inPlayoffs) {
+        match.a = sideById(x.timeA);
+        match.b = sideById(x.timeB);
+      } else if (ri === 0) {
+        match.a = sideBySeed(round.seeds[mi][0]);
+        match.b = sideBySeed(round.seeds[mi][1]);
+      }
+      return match;
+    })
+  }));
+
+  // Third place: shown when the tournament has the match, or ahead of playoffs
+  // when the game type will create it.
+  let third = null;
+  const gt = getGameType(state.campeonato.gameType);
+  if ((inPlayoffs && m[layout.third]) || (!inPlayoffs && gt.thirdPlace)) {
+    const x = m[layout.third] || {};
+    third = {
+      label: 'Disputa de 3º lugar',
+      a: inPlayoffs ? sideById(x.timeA) : null,
+      b: inPlayoffs ? sideById(x.timeB) : null,
+      fallbackA: 'Perdedor da semifinal 1',
+      fallbackB: 'Perdedor da semifinal 2',
+      winner: winnerKey(x)
     };
-    view.mode = status === 'encerrado' && m['se-final'] && m['se-final'].vencedor ? 'champion' : 'playoffs';
-    view.semis = [match('se-sf1', 'Semifinal 1'), match('se-sf2', 'Semifinal 2')];
-    view.final = match('se-final', 'Final', 'Vencedor da semifinal 1', 'Vencedor da semifinal 2');
+  }
+
+  const final = rounds[rounds.length - 1].matches[0];
+  const view = {
+    mode: 'projection', nome: state.campeonato.nome || 'Campeonato de Sinuca',
+    classified, rounds, third, notes: []
+  };
+
+  if (inPlayoffs) {
+    view.mode = status === 'encerrado' && final.winner ? 'champion' : 'playoffs';
     if (view.mode === 'champion') {
-      const f = view.final;
-      view.champion = f.winner === 'a' ? f.a : f.b;
-      view.runnerUp = f.winner === 'a' ? f.b : f.a;
+      view.champion = final.winner === 'a' ? final.a : final.b;
+      view.runnerUp = final.winner === 'a' ? final.b : final.a;
+      if (third && third.winner) view.thirdWinner = third.winner === 'a' ? third.a : third.b;
     }
     return view;
   }
-
-  const tabela = AppState.calcularClassificacao(state);
-  const seeded = [1, 2, 3, 4].map(seed => {
-    const r = tabela[seed - 1];
-    return r ? side(r, seed, r.pontos + ' pts') : null;
-  });
-  view.semis = [
-    { label: 'Semifinal 1', a: seeded[0], b: seeded[3], winner: null },
-    { label: 'Semifinal 2', a: seeded[1], b: seeded[2], winner: null }
-  ];
-  view.final = { label: 'Final', a: null, b: null, fallbackA: 'Vencedor da semifinal 1', fallbackB: 'Vencedor da semifinal 2', winner: null };
 
   const pending = state.faseGrupos.partidas.filter(p => p.status === 'pendente').length;
   view.notes.push(pending > 0
     ? 'Confrontos provisórios, pela classificação parcial. Ainda ' + (pending === 1 ? 'falta 1 jogo' : 'faltam ' + pending + ' jogos') + ' da fase de grupos, e as vagas só se confirmam quando os playoffs começarem.'
     : 'Confrontos provisórios, pela classificação atual. As vagas só se confirmam quando os playoffs começarem.');
-  const fourth = tabela[3], fifth = tabela[4];
-  if (fourth && fifth && fourth.pontos === fifth.pontos && fourth.vitorias === fifth.vitorias) {
-    view.notes.push('A 4ª vaga está empatada em pontos e vitórias. O admin escolhe quem avança.');
+  const last = tabela[classified - 1], next = tabela[classified];
+  if (last && next && last.pontos === next.pontos && last.vitorias === next.vitorias) {
+    view.notes.push('A ' + classified + 'ª vaga está empatada em pontos e vitórias. O admin escolhe quem avança.');
   }
   return view;
 }
@@ -114,19 +182,36 @@ function _fnMatchBox(match, kind) {
     '</div>';
 }
 
-// Same tree as the bracket page: semifinals stacked, connector, final centered.
+// Same tree as the bracket page: rounds left to right joined by elbow lines,
+// the final centered, and the third-place match below it at a lower weight.
 function _fnBracket(view) {
+  const n = view.rounds.length;
+  const columns = [];
+  for (let i = 0; i < n; i++) columns.push(i < n - 1 ? 'minmax(0, 1fr) 48px' : 'minmax(0, 1fr)');
   const chip = view.mode === 'projection'
     ? '<span class="fn-chip" title="Pela classificação parcial. Pode mudar até o início dos playoffs.">Provisório</span>'
     : '';
-  return '<div class="fn-bracket">' +
-    '<div class="fn-phase">Semifinais' + chip + '</div>' +
-    '<div class="fn-phase-gap"></div>' +
-    '<div class="fn-phase fn-phase-final">Final</div>' +
-    '<div class="fn-semis">' + _fnMatchBox(view.semis[0], 'semi') + _fnMatchBox(view.semis[1], 'semi') + '</div>' +
-    '<div class="fn-link" aria-hidden="true"></div>' +
-    '<div class="fn-final-col">' + _fnMatchBox(view.final, 'final') + '</div>' +
-    '</div>';
+
+  let html = '<div class="fn-bracket" style="grid-template-columns:' + columns.join(' ') + '">';
+  view.rounds.forEach((round, i) => {
+    const isFinal = i === n - 1;
+    html += '<section class="fn-round' + (isFinal ? ' fn-round-final' : '') + '" style="grid-column:' + (2 * i + 1) + '">' +
+      '<div class="fn-phase">' + _fnEsc(round.label) + (i === 0 ? chip : '') + '</div>' +
+      '<div class="fn-round-body">' +
+      round.matches.map(m => '<div class="fn-cell">' + _fnMatchBox(m, isFinal ? 'final' : 'round') + '</div>').join('') +
+      '</div></section>';
+    if (!isFinal) {
+      const pairs = view.rounds[i + 1].matches.length;
+      html += '<div class="fn-link" style="grid-column:' + (2 * i + 2) + '" aria-hidden="true">' +
+        '<span class="fn-elbow"></span>'.repeat(pairs) + '</div>';
+    }
+  });
+  if (view.third) {
+    html += '<section class="fn-third" style="grid-column:' + (2 * n - 1) + '">' +
+      '<div class="fn-phase fn-phase-third">' + _fnEsc(view.third.label) + '</div>' +
+      _fnMatchBox(view.third, 'third') + '</section>';
+  }
+  return html + '</div>';
 }
 
 function buildFinalNightHtml(view) {
@@ -134,11 +219,13 @@ function buildFinalNightHtml(view) {
   if (view.mode === 'champion') {
     head = '<p class="fn-overline">Campeões do ' + _fnEsc(view.nome) + '</p>' +
       '<h1 class="fn-title">' + _fnEsc(view.champion.name) + '</h1>' +
-      '<p class="fn-sub">Venceram ' + _fnEsc(view.runnerUp ? view.runnerUp.name : '') + ' na final, no happy hour da AMLabs.</p>';
+      '<p class="fn-sub">Venceram ' + _fnEsc(view.runnerUp ? view.runnerUp.name : '') + ' na final, no happy hour da AMLabs.' +
+      (view.thirdWinner ? ' ' + _fnEsc(view.thirdWinner.name) + ' ficaram em 3º.' : '') + '</p>';
   } else {
+    const count = view.classified === 8 ? 'oito' : 'quatro';
     const sub = view.mode === 'playoffs'
-      ? 'Semifinais em jogo único. Quem vence vai pra final, e a final decide o título.'
-      : 'Semifinais e final hoje, entre um brinde e outro. As quatro melhores duplas da fase de grupos disputam o título.';
+      ? 'Mata-mata em jogo único. Quem vence avança' + (view.third ? ', e quem perde a semifinal ainda disputa o 3º lugar.' : '.')
+      : 'Mata-mata e final hoje, entre um brinde e outro. As ' + count + ' melhores duplas da fase de grupos disputam o título.';
     head = '<p class="fn-overline">' + _fnEsc(view.nome) + '</p>' +
       '<h1 class="fn-title">Final no happy hour</h1>' +
       '<p class="fn-sub">' + sub + '</p>';
@@ -167,14 +254,15 @@ function renderFinalNight() {
   const banner = document.getElementById('championBanner');
 
   const state = AppState.loadReadOnly();
-  if (!isFinalNight(state)) {
+  const view = isFinalNight(state) ? buildFinalNightView(state) : null;
+  if (!view) {
     container.style.display = 'none';
     container.innerHTML = '';
     if (hero) hero.style.display = '';
     return;
   }
 
-  container.innerHTML = buildFinalNightHtml(buildFinalNightView(state));
+  container.innerHTML = buildFinalNightHtml(view);
   container.style.display = 'block';
   if (hero) hero.style.display = 'none';
   if (banner) banner.style.display = 'none';

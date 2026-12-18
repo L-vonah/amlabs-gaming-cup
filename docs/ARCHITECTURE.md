@@ -289,6 +289,7 @@ Critérios de desempate (em ordem):
 - **Reset downstream:** ao editar resultado de match já concluído, todos os matches dependentes são limpos (resultados E times são removidos)
 - **Vantagem da Chave Superior na Grande Final:** o time vindo da Chave Superior tem "vantagem de ban" (regra do jogo, não do sistema)
 - **Grande Final:** jogo único, sem repescagem
+- **Disputa de 3º lugar (sinuca, eliminação simples 4 ou 8):** os perdedores das semifinais jogam pelo 3º lugar (`se-third` / `se8-third`). A partida é criada no início dos playoffs quando `thirdPlaceEnabled(gameType, format)` é verdadeiro (`GAME_TYPES[x].thirdPlace` + `format.supportsThirdPlace`); todo o código trata a chave como opcional, então campeonatos antigos e de futebol não mudam. O campeonato continua encerrando com o resultado da final
 
 ### 6.4 Inscrição Pública
 
