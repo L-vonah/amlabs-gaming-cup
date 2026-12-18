@@ -226,8 +226,8 @@ function buildFinalNightHtml(view) {
     const sub = view.mode === 'playoffs'
       ? 'Mata-mata em jogo único. Quem vence avança' + (view.third ? ', e quem perde a semifinal ainda disputa o 3º lugar.' : '.')
       : 'Mata-mata e final hoje, entre um brinde e outro. As ' + count + ' melhores duplas da fase de grupos disputam o título.';
-    head = '<p class="fn-overline">' + _fnEsc(view.nome) + '</p>' +
-      '<h1 class="fn-title">Final no happy hour</h1>' +
+    head = '<p class="fn-overline">Final no happy hour</p>' +
+      '<h1 class="fn-title fn-title-name">' + _fnEsc(view.nome) + '</h1>' +
       '<p class="fn-sub">' + sub + '</p>';
   }
 
