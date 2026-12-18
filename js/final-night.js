@@ -94,26 +94,39 @@ function _fnBall(n) {
   return '<span class="fn-ball" style="--ball:' + FINAL_NIGHT_BALL_COLORS[n] + '" aria-hidden="true"><span>' + n + '</span></span>';
 }
 
-function _fnRow(s, fallback, result) {
+function _fnSlot(s, fallback, result) {
   if (!s) {
-    return '<li class="fn-row is-empty">' + _fnBall(null) + '<span class="fn-name">' + _fnEsc(fallback || 'A definir') + '</span></li>';
+    return '<div class="fn-slot is-empty">' + _fnBall(null) + '<span class="fn-name">' + _fnEsc(fallback || 'A definir') + '</span></div>';
   }
-  const cls = 'fn-row' + (result === 'won' ? ' is-winner' : result === 'lost' ? ' is-out' : '');
-  const meta = result === 'won' ? 'Venceu' : s.meta;
-  return '<li class="' + cls + '">' + _fnBall(s.seed) +
-    '<span class="fn-name">' + _fnEsc(s.name) + '</span>' +
-    (meta ? '<span class="fn-meta">' + _fnEsc(meta) + '</span>' : '') + '</li>';
+  const cls = 'fn-slot' + (result === 'won' ? ' is-winner' : result === 'lost' ? ' is-out' : '');
+  const meta = result === 'won'
+    ? '<span class="fn-check" aria-label="Venceu">✓</span>'
+    : (s.meta ? '<span class="fn-meta">' + _fnEsc(s.meta) + '</span>' : '');
+  return '<div class="' + cls + '">' + _fnBall(s.seed) +
+    '<span class="fn-name">' + _fnEsc(s.name) + '</span>' + meta + '</div>';
 }
 
-function _fnColumn(match, extraClass, provisional) {
+function _fnMatchBox(match, kind) {
   const res = k => match.winner ? (match.winner === k ? 'won' : 'lost') : null;
-  return '<section class="fn-col ' + (extraClass || '') + '">' +
-    '<div class="fn-col-head"><h3 class="fn-col-title">' + _fnEsc(match.label) + '</h3>' +
-    (provisional ? '<span class="fn-chip" title="Pela classificação parcial. Pode mudar até o início dos playoffs.">Provisório</span>' : '') +
-    '</div><ol class="fn-rows">' +
-    _fnRow(match.a, match.fallbackA, res('a')) +
-    _fnRow(match.b, match.fallbackB, res('b')) +
-    '</ol></section>';
+  return '<div class="fn-match fn-match-' + kind + '" aria-label="' + _fnEsc(match.label) + '">' +
+    _fnSlot(match.a, match.fallbackA, res('a')) +
+    _fnSlot(match.b, match.fallbackB, res('b')) +
+    '</div>';
+}
+
+// Same tree as the bracket page: semifinals stacked, connector, final centered.
+function _fnBracket(view) {
+  const chip = view.mode === 'projection'
+    ? '<span class="fn-chip" title="Pela classificação parcial. Pode mudar até o início dos playoffs.">Provisório</span>'
+    : '';
+  return '<div class="fn-bracket">' +
+    '<div class="fn-phase">Semifinais' + chip + '</div>' +
+    '<div class="fn-phase-gap"></div>' +
+    '<div class="fn-phase fn-phase-final">Final</div>' +
+    '<div class="fn-semis">' + _fnMatchBox(view.semis[0], 'semi') + _fnMatchBox(view.semis[1], 'semi') + '</div>' +
+    '<div class="fn-link" aria-hidden="true"></div>' +
+    '<div class="fn-final-col">' + _fnMatchBox(view.final, 'final') + '</div>' +
+    '</div>';
 }
 
 function buildFinalNightHtml(view) {
@@ -131,7 +144,6 @@ function buildFinalNightHtml(view) {
       '<p class="fn-sub">' + sub + '</p>';
   }
 
-  const provisional = view.mode === 'projection';
   const notes = view.notes && view.notes.length
     ? '<div class="fn-notes">' + view.notes.map(n => '<p>' + _fnEsc(n) + '</p>').join('') + '</div>'
     : '';
@@ -139,11 +151,7 @@ function buildFinalNightHtml(view) {
   return '<div class="fn fn-mode-' + view.mode + '">' +
     '<div class="fn-eight" aria-hidden="true"><span>8</span></div>' +
     '<header class="fn-head">' + head + '</header>' +
-    '<div class="fn-bracket">' +
-    _fnColumn(view.semis[0], 'fn-col-sf1', provisional) +
-    _fnColumn(view.semis[1], 'fn-col-sf2', provisional) +
-    _fnColumn(view.final, 'fn-col-final', false) +
-    '</div>' +
+    _fnBracket(view) +
     notes +
     '</div>';
 }

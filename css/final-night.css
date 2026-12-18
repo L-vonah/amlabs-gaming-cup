@@ -90,31 +90,23 @@
   color: var(--fn-muted);
 }
 
-/* Bracket: three columns split by hairlines, read left to right */
+/* Bracket: same tree as the bracket page (semis stacked, connector, final centered) */
 .fn-bracket {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  row-gap: 14px;
   margin-top: clamp(32px, 5vw, 56px);
-  border-top: 1px solid var(--fn-line);
 }
 
-.fn-col {
-  padding: 20px 24px 4px;
-  border-left: 1px solid var(--fn-line);
-}
-.fn-col:first-child { padding-left: 0; border-left: 0; }
-.fn-col:last-child { padding-right: 0; }
-
-.fn-col-head {
+.fn-phase {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 26px;
-  margin-bottom: 6px;
-}
-
-.fn-col-title {
+  min-height: 36px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--fn-line);
   font-family: var(--fn-display);
   font-weight: 700;
   font-size: 1.05rem;
@@ -122,7 +114,7 @@
   color: var(--fn-ink);
 }
 
-.fn-col-final .fn-col-title { color: var(--fn-lamp); }
+.fn-phase-final { color: var(--fn-lamp); }
 
 .fn-chip {
   display: inline-flex;
@@ -147,21 +139,62 @@
   background: var(--fn-lamp);
 }
 
-.fn-rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.fn-semis {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.fn-row {
+.fn-final-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.fn-match {
+  overflow: hidden;
+  border: 1px solid var(--fn-line);
+  border-left: 3px solid rgba(243, 238, 228, 0.55);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.fn-match-final { border-left-color: var(--fn-lamp); }
+
+.fn-slot {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--fn-line);
-  transition: opacity 0.3s ease;
+  min-height: 52px;
+  padding: 12px 14px;
+  transition: opacity 0.3s ease, background 0.3s ease;
 }
-.fn-row:first-child { border-top: 0; }
+.fn-slot + .fn-slot { border-top: 1px solid var(--fn-line); }
+
+/* Elbow lines from each semifinal's center to the final's center */
+.fn-link { position: relative; }
+.fn-link::before,
+.fn-link::after {
+  content: '';
+  position: absolute;
+  border-color: rgba(243, 238, 228, 0.3);
+  border-style: solid;
+  border-width: 0;
+}
+.fn-link::before {
+  left: 0;
+  width: 50%;
+  top: calc((100% - 16px) / 4);
+  bottom: calc((100% - 16px) / 4);
+  border-width: 1.5px 1.5px 1.5px 0;
+  border-radius: 0 10px 10px 0;
+}
+.fn-link::after {
+  left: 50%;
+  right: 0;
+  top: 50%;
+  border-top-width: 1.5px;
+}
 
 .fn-name {
   flex: 1;
@@ -179,10 +212,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-.fn-row.is-winner .fn-name,
-.fn-row.is-winner .fn-meta { color: var(--fn-lamp); }
-.fn-row.is-out { opacity: 0.42; }
-.fn-row.is-empty .fn-name { font-weight: 500; color: var(--fn-muted); }
+.fn-check {
+  flex: none;
+  font-weight: 800;
+  color: var(--fn-lamp);
+}
+
+.fn-slot.is-winner { background: rgba(246, 200, 110, 0.12); }
+.fn-slot.is-winner .fn-name { color: var(--fn-lamp); }
+.fn-slot.is-out { opacity: 0.42; }
+.fn-slot.is-empty .fn-name { font-weight: 500; color: var(--fn-muted); }
 
 /* Flat balls */
 .fn-ball {
@@ -236,7 +275,7 @@
   .fn-intro .fn-eight { animation: none; }
 }
 
-/* Mobile: columns stack in reading order */
+/* Mobile: semifinals, then the final; connector hidden */
 @media (max-width: 760px) {
   .fn-eight {
     top: -30px;
@@ -245,9 +284,11 @@
   }
   .fn-eight > span { font-size: 2.2rem; }
   .fn-overline { max-width: 60%; }
-  .fn-bracket { grid-template-columns: 1fr; }
-  .fn-col,
-  .fn-col:first-child,
-  .fn-col:last-child { padding: 16px 0 4px; border-left: 0; }
-  .fn-col + .fn-col { border-top: 1px solid var(--fn-line); }
+  .fn-bracket { grid-template-columns: 1fr; row-gap: 12px; }
+  .fn-phase-gap,
+  .fn-link { display: none; }
+  .fn-phase { order: 1; }
+  .fn-semis { order: 2; }
+  .fn-phase-final { order: 3; margin-top: 12px; }
+  .fn-final-col { order: 4; }
 }
