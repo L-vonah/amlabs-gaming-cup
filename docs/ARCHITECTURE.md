@@ -385,7 +385,7 @@ O sistema suporta múltiplos tipos de jogo via `GAME_TYPES` em `js/game-types.js
 | `ui.js` | Helpers de UI compartilhados | `UI` |
 | `playoff-formats.js` | Registry de formatos de playoff | `PlayoffFormats` |
 | `renderers-home.js` | `renderHome()` | (contribui para `Renderers`) |
-| `final-night.js` | Hero comemorativo do dia da final e chave no mesmo estilo na página Chaveamento (só single-elim-4); envolve `renderHome()` e `renderBracket()` e só aparece para os IDs em `FINAL_NIGHT_TOURNAMENTS` | `renderFinalNight()`, `renderFinalNightBracket()`, `buildFinalNightView()`, `buildFinalNightHtml()`, `buildFinalNightBracketHtml()` |
+| `final-night.js` | Hero comemorativo do dia da final; envolve `renderHome()` e só aparece para os IDs em `FINAL_NIGHT_TOURNAMENTS` | `renderFinalNight()`, `buildFinalNightView()`, `buildFinalNightHtml()` |
 | `renderers-matches.js` | `renderPartidas()`, `renderBracket()`, helpers | (contribui para `Renderers`) + `getSelectedPlayoffFormatId()`, `onFormatChange()` |
 | `renderers.js` | Demais renderers + monta objeto `Renderers` | `Renderers` |
 | `actions.js` | Handlers: `submitAddTime()`, `deleteTime()`, `saveInlineResult()`, etc. | Funções globais + `getDeviceId()`, `getAuditUser()` |

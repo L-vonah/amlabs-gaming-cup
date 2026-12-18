@@ -225,16 +225,6 @@
 .fn-notes p { max-width: 80ch; }
 .fn-notes p + p { margin-top: 4px; }
 
-/* Bracket page: same panel and bracket, no hero heading */
-.fn-compact {
-  padding: clamp(20px, 4vw, 36px) clamp(20px, 4vw, 40px) clamp(16px, 3vw, 28px);
-}
-.fn-compact .fn-bracket {
-  margin-top: 0;
-  border-top: 0;
-}
-.fn-compact .fn-col { padding-top: 4px; }
-
 /* The one orchestrated moment: the 8-ball rolls into its corner on first load */
 @keyframes fn-roll-in {
   from { transform: translateX(40%) rotate(120deg); }
@@ -260,5 +250,4 @@
   .fn-col:first-child,
   .fn-col:last-child { padding: 16px 0 4px; border-left: 0; }
   .fn-col + .fn-col { border-top: 1px solid var(--fn-line); }
-  .fn-compact .fn-col:first-child { padding-top: 0; }
 }

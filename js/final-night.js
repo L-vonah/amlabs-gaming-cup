@@ -131,29 +131,21 @@ function buildFinalNightHtml(view) {
       '<p class="fn-sub">' + sub + '</p>';
   }
 
-  return '<div class="fn fn-mode-' + view.mode + '">' +
-    '<div class="fn-eight" aria-hidden="true"><span>8</span></div>' +
-    '<header class="fn-head">' + head + '</header>' +
-    _fnBracketAndNotes(view) +
-    '</div>';
-}
-
-function _fnBracketAndNotes(view) {
   const provisional = view.mode === 'projection';
   const notes = view.notes && view.notes.length
     ? '<div class="fn-notes">' + view.notes.map(n => '<p>' + _fnEsc(n) + '</p>').join('') + '</div>'
     : '';
-  return '<div class="fn-bracket">' +
+
+  return '<div class="fn fn-mode-' + view.mode + '">' +
+    '<div class="fn-eight" aria-hidden="true"><span>8</span></div>' +
+    '<header class="fn-head">' + head + '</header>' +
+    '<div class="fn-bracket">' +
     _fnColumn(view.semis[0], 'fn-col-sf1', provisional) +
     _fnColumn(view.semis[1], 'fn-col-sf2', provisional) +
     _fnColumn(view.final, 'fn-col-final', false) +
     '</div>' +
-    notes;
-}
-
-// Bracket page version: same bracket on the felt panel, without the hero heading.
-function buildFinalNightBracketHtml(view) {
-  return '<div class="fn fn-compact fn-mode-' + view.mode + '">' + _fnBracketAndNotes(view) + '</div>';
+    notes +
+    '</div>';
 }
 
 // ------------------------------------------------------------------
@@ -184,29 +176,6 @@ function renderFinalNight() {
     container.firstElementChild.classList.add('fn-intro');
     _finalNightAnimated = true;
   }
-}
-
-function renderFinalNightBracket() {
-  const container = document.getElementById('bracketContainer');
-  if (!container) return;
-  const state = AppState.loadReadOnly();
-  if (!isFinalNight(state)) return;
-
-  const isPrePlayoffs = state.campeonato.status === 'configuracao' || state.campeonato.status === 'grupos';
-  const sel = document.getElementById('playoffFormatSelect');
-  const formatId = isPrePlayoffs ? (sel && sel.value ? sel.value : state.playoffs.formato) : state.playoffs.formato;
-  if (formatId !== 'single-elim-4') return;
-
-  container.innerHTML = buildFinalNightBracketHtml(buildFinalNightView(state));
-}
-
-if (typeof renderBracket === 'function') {
-  const _renderBracketBase = renderBracket;
-  // eslint-disable-next-line no-global-assign
-  renderBracket = function () {
-    _renderBracketBase();
-    if (getActiveTournamentId()) renderFinalNightBracket();
-  };
 }
 
 if (typeof renderHome === 'function') {
