@@ -1,0 +1,293 @@
+/* =============================================
+   Final night — pool table hero for the closing day
+   ============================================= */
+
+#finalNight {
+  --fn-felt: #0e5a3a;
+  --fn-felt-edge: #0a4129;
+  --fn-wood: #6b3e24;
+  --fn-lamp: #ffd98a;
+  --fn-ivory: #f7f1e3;
+  --fn-chalk: #6fa8dc;
+  --fn-display: 'Big Shoulders Display', 'Oswald', Impact, sans-serif;
+  margin-bottom: 28px;
+}
+
+/* Rail: wood frame with the sight diamonds */
+.fn-table {
+  position: relative;
+  padding: clamp(12px, 2vw, 20px);
+  border-radius: 28px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 11px),
+    linear-gradient(180deg, #85502f, var(--fn-wood) 55%, #4f2c18);
+  box-shadow: 0 22px 44px rgba(52, 26, 10, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.fn-table::before,
+.fn-table::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  height: 6px;
+  background: radial-gradient(circle, #eadcbf 0 2px, transparent 2.5px) center / calc(100% / 6) 6px repeat-x;
+  pointer-events: none;
+}
+.fn-table::before { top: clamp(3px, 0.7vw, 7px); }
+.fn-table::after { bottom: clamp(3px, 0.7vw, 7px); }
+
+/* Felt, lit by the lamp hanging over the table */
+.fn-felt {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: clamp(32px, 5vw, 60px) clamp(16px, 4vw, 48px) clamp(28px, 4vw, 44px);
+  color: var(--fn-ivory);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255, 217, 138, 0.3), rgba(255, 217, 138, 0) 70%),
+    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, 0.35), transparent 60%),
+    var(--fn-felt);
+  box-shadow: inset 0 0 0 4px var(--fn-felt-edge), inset 0 0 48px rgba(0, 0, 0, 0.35);
+}
+
+.fn-pocket {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #060606;
+  box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.22);
+}
+.fn-p1 { top: -22px; left: -22px; }
+.fn-p2 { top: -28px; left: calc(50% - 22px); }
+.fn-p3 { top: -22px; right: -22px; }
+.fn-p4 { bottom: -22px; left: -22px; }
+.fn-p5 { bottom: -28px; left: calc(50% - 22px); }
+.fn-p6 { bottom: -22px; right: -22px; }
+
+/* Heading */
+.fn-head {
+  position: relative;
+  max-width: 46rem;
+  margin: 0 auto clamp(28px, 4vw, 44px);
+  text-align: center;
+}
+
+.fn-overline {
+  margin-bottom: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: rgba(247, 241, 227, 0.72);
+}
+
+.fn-title {
+  font-family: var(--fn-display);
+  font-weight: 900;
+  font-size: clamp(3.2rem, 10vw, 7rem);
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  color: var(--fn-lamp);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 0 48px rgba(255, 217, 138, 0.35);
+  overflow-wrap: anywhere;
+}
+
+.fn-title-champion {
+  font-size: clamp(2.6rem, 8vw, 5.6rem);
+}
+
+.fn-sub {
+  max-width: 36rem;
+  margin: 16px auto 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgba(247, 241, 227, 0.84);
+}
+
+/* Bracket on the felt: SF1 | final | SF2 */
+.fn-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr minmax(250px, 310px) 1fr;
+  gap: clamp(16px, 3vw, 36px);
+  align-items: center;
+}
+
+.fn-match {
+  padding: 16px 18px 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(247, 241, 227, 0.08);
+}
+
+.fn-match-title {
+  margin-bottom: 12px;
+  font-family: var(--fn-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 0.03em;
+  color: rgba(247, 241, 227, 0.72);
+}
+
+.fn-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  transition: opacity 0.3s ease;
+}
+
+.fn-side-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fn-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--fn-ivory);
+  overflow-wrap: anywhere;
+}
+
+.fn-detail {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: rgba(247, 241, 227, 0.64);
+}
+
+.fn-side.is-winner .fn-name { color: var(--fn-lamp); }
+.fn-side.is-out { opacity: 0.42; }
+.fn-side.is-empty .fn-name { font-size: 0.95rem; font-weight: 500; color: rgba(247, 241, 227, 0.58); }
+
+.fn-tag {
+  flex: none;
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--fn-felt-edge);
+  background: var(--fn-lamp);
+}
+
+/* A cue stick separates the two sides of a match */
+.fn-cue {
+  height: 3px;
+  margin: 8px 0 8px 56px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--fn-chalk) 0 7px, #efe3c8 7px 28%, #c99558 28% 78%, #2d1a10 78%);
+  opacity: 0.85;
+}
+
+/* Balls */
+.fn-ball {
+  --size: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.7) 0 5%, rgba(255, 255, 255, 0) 32%),
+    radial-gradient(circle at 68% 74%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 58%),
+    var(--ball);
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.38);
+}
+
+.fn-ball > span {
+  display: grid;
+  place-items: center;
+  width: 50%;
+  height: 50%;
+  border-radius: 50%;
+  background: #fbf7ee;
+  color: #141414;
+  font-family: var(--fn-display);
+  font-weight: 900;
+  font-size: calc(var(--size) * 0.3);
+  line-height: 1;
+}
+
+.fn-ball.is-ghost {
+  background: transparent;
+  border: 2px dashed rgba(247, 241, 227, 0.32);
+  box-shadow: none;
+}
+
+.fn-final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.fn-ball-eight {
+  --size: clamp(84px, 11vw, 124px);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(255, 217, 138, 0.1);
+}
+
+.fn-match-final {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 217, 138, 0.35);
+}
+
+.fn-match-final .fn-match-title {
+  text-align: center;
+  color: var(--fn-lamp);
+}
+
+.fn-notes {
+  position: relative;
+  max-width: 40rem;
+  margin: 28px auto 0;
+  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(247, 241, 227, 0.74);
+}
+
+/* The one orchestrated moment: balls roll onto the table on first load */
+@keyframes fn-roll-left {
+  from { transform: translateX(-70px) rotate(-300deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fn-roll-right {
+  from { transform: translateX(70px) rotate(300deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fn-drop {
+  from { transform: translateY(-40px) scale(0.85); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.fn-intro .fn-match-sf1 .fn-ball { animation: fn-roll-left 0.9s cubic-bezier(0.22, 0.9, 0.3, 1) 0.1s both; }
+.fn-intro .fn-match-sf2 .fn-ball { animation: fn-roll-right 0.9s cubic-bezier(0.22, 0.9, 0.3, 1) 0.25s both; }
+.fn-intro .fn-ball-eight { animation: fn-drop 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) 0.55s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fn-intro .fn-ball { animation: none; }
+}
+
+/* Mobile: semifinals first, then the final */
+@media (max-width: 760px) {
+  .fn-stage { grid-template-columns: 1fr; }
+  .fn-match-sf1 { order: 1; }
+  .fn-match-sf2 { order: 2; }
+  .fn-final { order: 3; margin-top: 8px; }
+  .fn-ball { --size: 40px; }
+  .fn-ball-eight { --size: 84px; }
+  .fn-cue { margin-left: 52px; }
+  .fn-tag { display: none; }
+  .fn-pocket { width: 34px; height: 34px; }
+  .fn-p1, .fn-p3 { top: -17px; }
+  .fn-p4, .fn-p6 { bottom: -17px; }
+  .fn-p1, .fn-p4 { left: -17px; }
+  .fn-p3, .fn-p6 { right: -17px; }
+  .fn-p2, .fn-p5 { left: calc(50% - 17px); }
+  .fn-p2 { top: -22px; }
+  .fn-p5 { bottom: -22px; }
+}

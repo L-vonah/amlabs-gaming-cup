@@ -9,9 +9,10 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#e74c23">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/final-night.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Big+Shoulders+Display:wght@700;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -97,6 +98,9 @@
 
     <!-- Champion banner — only visible when tournament is finished -->
     <div id="championBanner" style="display:none"></div>
+
+    <!-- Final night hero — pool table, only for tournaments listed in js/final-night.js -->
+    <div id="finalNight" style="display:none"></div>
 
     <div class="hero">
       <div class="hero-badge" id="heroBadge"></div>
@@ -797,6 +801,7 @@
 <script src="js/ui.js"></script>
 <script src="js/renderers-matches.js"></script>
 <script src="js/renderers-home.js"></script>
+<script src="js/final-night.js"></script>
 <script src="js/renderers.js"></script>
 <script src="js/actions.js"></script>
 

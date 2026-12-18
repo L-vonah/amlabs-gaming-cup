@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'amlabs-static-v2';
+const STATIC_CACHE = 'amlabs-static-v3';
 const FONT_CACHE = 'amlabs-fonts-v2';
 const FIREBASE_SDK_CACHE = 'amlabs-firebase-sdk-v2';
 
@@ -8,6 +8,7 @@ const APP_SHELL = [
   'campeonato.html',
   'manifest.json',
   'css/style.css',
+  'css/final-night.css',
   'js/env.js',
   'js/firebase-config.js',
   'js/game-types.js',
@@ -17,6 +18,7 @@ const APP_SHELL = [
   'js/ui.js',
   'js/playoff-formats.js',
   'js/renderers-home.js',
+  'js/final-night.js',
   'js/renderers-matches.js',
   'js/renderers.js',
   'js/actions.js',

@@ -73,6 +73,7 @@ campeonato-amlabs/
 │   ├── ui.js                      # Helpers: avatar, toast, modal, nav, escape (240 linhas)
 │   ├── playoff-formats.js         # 5 estratégias de playoff — Strategy Pattern
 │   ├── renderers-home.js          # Dashboard home
+│   ├── final-night.js             # Hero "mesa de sinuca" do dia da final (torneios em FINAL_NIGHT_TOURNAMENTS)
 │   ├── renderers-matches.js       # Partidas + bracket + preview
 │   ├── renderers.js               # Times, classificação, stats, regras, histórico, inscrições
 │   ├── actions.js                 # Event handlers do admin
@@ -384,6 +385,7 @@ O sistema suporta múltiplos tipos de jogo via `GAME_TYPES` em `js/game-types.js
 | `ui.js` | Helpers de UI compartilhados | `UI` |
 | `playoff-formats.js` | Registry de formatos de playoff | `PlayoffFormats` |
 | `renderers-home.js` | `renderHome()` | (contribui para `Renderers`) |
+| `final-night.js` | Hero comemorativo do dia da final; envolve `renderHome()` e só aparece para os IDs em `FINAL_NIGHT_TOURNAMENTS` | `renderFinalNight()`, `buildFinalNightView()`, `buildFinalNightHtml()` |
 | `renderers-matches.js` | `renderPartidas()`, `renderBracket()`, helpers | (contribui para `Renderers`) + `getSelectedPlayoffFormatId()`, `onFormatChange()` |
 | `renderers.js` | Demais renderers + monta objeto `Renderers` | `Renderers` |
 | `actions.js` | Handlers: `submitAddTime()`, `deleteTime()`, `saveInlineResult()`, etc. | Funções globais + `getDeviceId()`, `getAuditUser()` |
