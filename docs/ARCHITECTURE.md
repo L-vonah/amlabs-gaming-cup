@@ -73,7 +73,7 @@ campeonato-amlabs/
 │   ├── ui.js                      # Helpers: avatar, toast, modal, nav, escape (240 linhas)
 │   ├── playoff-formats.js         # 5 estratégias de playoff — Strategy Pattern
 │   ├── renderers-home.js          # Dashboard home
-│   ├── final-night.js             # Hero "mesa de sinuca" do dia da final (torneios em FINAL_NIGHT_TOURNAMENTS)
+│   ├── final-night.js             # Hero comemorativo do dia da final (torneios em FINAL_NIGHT_TOURNAMENTS)
 │   ├── renderers-matches.js       # Partidas + bracket + preview
 │   ├── renderers.js               # Times, classificação, stats, regras, histórico, inscrições
 │   ├── actions.js                 # Event handlers do admin

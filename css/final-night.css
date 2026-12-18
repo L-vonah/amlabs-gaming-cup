@@ -1,138 +1,128 @@
 /* =============================================
-   Final night — pool table hero for the closing day
+   Final night — closing-day hero for the pool championship
+   One flat felt-green panel, big type, a cropped 8-ball, hairline bracket.
    ============================================= */
 
 #finalNight {
-  --fn-felt: #0e5a3a;
-  --fn-felt-edge: #0a4129;
-  --fn-wood: #6b3e24;
-  --fn-lamp: #ffd98a;
-  --fn-ivory: #f7f1e3;
-  --fn-chalk: #6fa8dc;
-  --fn-display: 'Big Shoulders Display', 'Oswald', Impact, sans-serif;
+  --fn-field: #0f4a37;
+  --fn-ink: #f3eee4;
+  --fn-muted: rgba(243, 238, 228, 0.64);
+  --fn-line: rgba(243, 238, 228, 0.14);
+  --fn-lamp: #f6c86e;
+  --fn-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
   margin-bottom: 28px;
 }
 
-/* Rail: wood frame with the sight diamonds */
-.fn-table {
+.fn {
   position: relative;
-  padding: clamp(12px, 2vw, 20px);
-  border-radius: 28px;
-  background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 11px),
-    linear-gradient(180deg, #85502f, var(--fn-wood) 55%, #4f2c18);
-  box-shadow: 0 22px 44px rgba(52, 26, 10, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-}
-
-.fn-table::before,
-.fn-table::after {
-  content: '';
-  position: absolute;
-  left: 14%;
-  right: 14%;
-  height: 6px;
-  background: radial-gradient(circle, #eadcbf 0 2px, transparent 2.5px) center / calc(100% / 6) 6px repeat-x;
-  pointer-events: none;
-}
-.fn-table::before { top: clamp(3px, 0.7vw, 7px); }
-.fn-table::after { bottom: clamp(3px, 0.7vw, 7px); }
-
-/* Felt, lit by the lamp hanging over the table */
-.fn-felt {
-  position: relative;
+  isolation: isolate;
   overflow: hidden;
-  border-radius: 14px;
-  padding: clamp(32px, 5vw, 60px) clamp(16px, 4vw, 48px) clamp(28px, 4vw, 44px);
-  color: var(--fn-ivory);
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255, 217, 138, 0.3), rgba(255, 217, 138, 0) 70%),
-    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, 0.35), transparent 60%),
-    var(--fn-felt);
-  box-shadow: inset 0 0 0 4px var(--fn-felt-edge), inset 0 0 48px rgba(0, 0, 0, 0.35);
+  border-radius: 24px;
+  padding: clamp(28px, 5vw, 64px) clamp(20px, 5vw, 64px) clamp(24px, 4vw, 40px);
+  background: var(--fn-field);
+  color: var(--fn-ink);
 }
 
-.fn-pocket {
+/* The one bold element: a flat 8-ball bleeding off the top-right corner */
+.fn-eight {
   position: absolute;
-  width: 44px;
-  height: 44px;
+  z-index: -1;
+  top: clamp(-110px, -6vw, -40px);
+  right: clamp(-110px, -6vw, -40px);
+  display: grid;
+  place-items: center;
+  width: clamp(200px, 30vw, 400px);
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: #060606;
-  box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.22);
+  background: #0a0a0a;
 }
-.fn-p1 { top: -22px; left: -22px; }
-.fn-p2 { top: -28px; left: calc(50% - 22px); }
-.fn-p3 { top: -22px; right: -22px; }
-.fn-p4 { bottom: -22px; left: -22px; }
-.fn-p5 { bottom: -28px; left: calc(50% - 22px); }
-.fn-p6 { bottom: -22px; right: -22px; }
+
+.fn-eight > span {
+  display: grid;
+  place-items: center;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fn-ink);
+  color: #0a0a0a;
+  font-family: var(--fn-display);
+  font-weight: 800;
+  font-size: clamp(3rem, 6.5vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
 
 /* Heading */
 .fn-head {
   position: relative;
-  max-width: 62rem;
-  margin: 0 auto clamp(28px, 4vw, 44px);
-  text-align: center;
+  max-width: 40rem;
 }
 
 .fn-overline {
-  margin-bottom: 10px;
-  font-size: 0.92rem;
+  margin-bottom: 14px;
+  font-size: 0.9rem;
   font-weight: 600;
-  color: rgba(247, 241, 227, 0.72);
+  color: var(--fn-muted);
 }
 
 .fn-title {
+  max-width: 11ch;
   font-family: var(--fn-display);
-  font-weight: 900;
-  font-size: clamp(3.2rem, 8.5vw, 6.2rem);
-  line-height: 0.88;
-  letter-spacing: 0.01em;
-  color: var(--fn-lamp);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 0 48px rgba(255, 217, 138, 0.35);
-  overflow-wrap: anywhere;
+  font-weight: 800;
+  font-size: clamp(2.8rem, 7vw, 5.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  color: var(--fn-ink);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
-.fn-title-champion {
-  font-size: clamp(2.6rem, 8vw, 5.6rem);
+.fn-mode-champion .fn-title {
+  max-width: 14ch;
+  color: var(--fn-lamp);
 }
 
 .fn-sub {
-  max-width: 36rem;
-  margin: 16px auto 0;
-  font-size: 1rem;
+  max-width: 44ch;
+  margin-top: 18px;
+  font-size: 1.02rem;
   line-height: 1.55;
-  color: rgba(247, 241, 227, 0.84);
+  color: var(--fn-muted);
 }
 
-/* Bracket on the felt: SF1 | final | SF2 */
-.fn-stage {
-  position: relative;
+/* Bracket: three columns split by hairlines, read left to right */
+.fn-bracket {
   display: grid;
-  grid-template-columns: 1fr minmax(250px, 310px) 1fr;
-  gap: clamp(16px, 3vw, 36px);
-  align-items: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: clamp(32px, 5vw, 56px);
+  border-top: 1px solid var(--fn-line);
 }
 
-.fn-match {
-  padding: 16px 18px 14px;
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(247, 241, 227, 0.08);
+.fn-col {
+  padding: 20px 24px 4px;
+  border-left: 1px solid var(--fn-line);
 }
+.fn-col:first-child { padding-left: 0; border-left: 0; }
+.fn-col:last-child { padding-right: 0; }
 
-.fn-match-head {
+.fn-col-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 12px;
+  min-height: 26px;
+  margin-bottom: 6px;
 }
 
-/* Projected pairings: dashed outline plus a status chip */
-.fn-match.is-provisional {
-  border: 1px dashed rgba(247, 241, 227, 0.3);
+.fn-col-title {
+  font-family: var(--fn-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--fn-ink);
 }
+
+.fn-col-final .fn-col-title { color: var(--fn-lamp); }
 
 .fn-chip {
   display: inline-flex;
@@ -140,13 +130,12 @@
   gap: 6px;
   flex: none;
   padding: 3px 10px 3px 8px;
+  border: 1px solid rgba(243, 238, 228, 0.3);
   border-radius: 999px;
-  border: 1px solid rgba(111, 168, 220, 0.55);
-  background: rgba(111, 168, 220, 0.14);
-  color: #d4e6f7;
   font-size: 0.72rem;
   font-weight: 600;
   line-height: 1.2;
+  color: var(--fn-ink);
   cursor: help;
 }
 
@@ -155,180 +144,110 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--fn-chalk);
-}
-
-.fn-match-title {
-  font-family: var(--fn-display);
-  font-weight: 700;
-  font-size: 1.2rem;
-  letter-spacing: 0.03em;
-  color: rgba(247, 241, 227, 0.72);
-}
-
-.fn-side {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  transition: opacity 0.3s ease;
-}
-
-.fn-side-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.fn-name {
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--fn-ivory);
-  overflow-wrap: anywhere;
-}
-
-.fn-detail {
-  margin-top: 2px;
-  font-size: 0.8rem;
-  color: rgba(247, 241, 227, 0.64);
-}
-
-.fn-side.is-winner .fn-name { color: var(--fn-lamp); }
-.fn-side.is-out { opacity: 0.42; }
-.fn-side.is-empty .fn-name { font-size: 0.95rem; font-weight: 500; color: rgba(247, 241, 227, 0.58); }
-
-.fn-tag {
-  flex: none;
-  margin-left: auto;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--fn-felt-edge);
   background: var(--fn-lamp);
 }
 
-/* A cue stick separates the two sides of a match */
-.fn-cue {
-  height: 3px;
-  margin: 8px 0 8px 56px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--fn-chalk) 0 7px, #efe3c8 7px 28%, #c99558 28% 78%, #2d1a10 78%);
-  opacity: 0.85;
+.fn-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Balls */
+.fn-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--fn-line);
+  transition: opacity 0.3s ease;
+}
+.fn-row:first-child { border-top: 0; }
+
+.fn-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.fn-meta {
+  flex: none;
+  font-size: 0.82rem;
+  color: var(--fn-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fn-row.is-winner .fn-name,
+.fn-row.is-winner .fn-meta { color: var(--fn-lamp); }
+.fn-row.is-out { opacity: 0.42; }
+.fn-row.is-empty .fn-name { font-weight: 500; color: var(--fn-muted); }
+
+/* Flat balls */
 .fn-ball {
-  --size: 44px;
   flex: none;
   display: grid;
   place-items: center;
-  width: var(--size);
-  height: var(--size);
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.7) 0 5%, rgba(255, 255, 255, 0) 32%),
-    radial-gradient(circle at 68% 74%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 58%),
-    var(--ball);
-  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.38);
+  background: var(--ball);
 }
 
 .fn-ball > span {
   display: grid;
   place-items: center;
-  width: 50%;
-  height: 50%;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: #fbf7ee;
-  color: #141414;
+  background: var(--fn-ink);
+  color: #111;
   font-family: var(--fn-display);
-  font-weight: 900;
-  font-size: calc(var(--size) * 0.3);
+  font-weight: 800;
+  font-size: 0.66rem;
   line-height: 1;
 }
 
 .fn-ball.is-ghost {
   background: transparent;
-  border: 2px dashed rgba(247, 241, 227, 0.32);
-  box-shadow: none;
-}
-
-.fn-final {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.fn-ball-eight {
-  --size: clamp(84px, 11vw, 124px);
-  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(255, 217, 138, 0.1);
-}
-
-.fn-match-final {
-  width: 100%;
-  background: rgba(0, 0, 0, 0.28);
-  border-color: rgba(255, 217, 138, 0.35);
-}
-
-.fn-match-final .fn-match-head {
-  justify-content: center;
-}
-
-.fn-match-final .fn-match-title {
-  text-align: center;
-  color: var(--fn-lamp);
+  border: 1.5px dashed rgba(243, 238, 228, 0.35);
 }
 
 .fn-notes {
-  position: relative;
-  max-width: 40rem;
-  margin: 28px auto 0;
-  text-align: center;
-  font-size: 0.86rem;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fn-line);
+  font-size: 0.82rem;
   line-height: 1.5;
-  color: rgba(247, 241, 227, 0.74);
+  color: var(--fn-muted);
 }
+.fn-notes p { max-width: 80ch; }
+.fn-notes p + p { margin-top: 4px; }
 
-/* The one orchestrated moment: balls roll onto the table on first load */
-@keyframes fn-roll-left {
-  from { transform: translateX(-70px) rotate(-300deg); opacity: 0; }
-  to { transform: none; opacity: 1; }
+/* The one orchestrated moment: the 8-ball rolls into its corner on first load */
+@keyframes fn-roll-in {
+  from { transform: translateX(40%) rotate(120deg); }
+  to { transform: none; }
 }
-@keyframes fn-roll-right {
-  from { transform: translateX(70px) rotate(300deg); opacity: 0; }
-  to { transform: none; opacity: 1; }
-}
-@keyframes fn-drop {
-  from { transform: translateY(-40px) scale(0.85); opacity: 0; }
-  to { transform: none; opacity: 1; }
-}
-
-.fn-intro .fn-match-sf1 .fn-ball { animation: fn-roll-left 0.9s cubic-bezier(0.22, 0.9, 0.3, 1) 0.1s both; }
-.fn-intro .fn-match-sf2 .fn-ball { animation: fn-roll-right 0.9s cubic-bezier(0.22, 0.9, 0.3, 1) 0.25s both; }
-.fn-intro .fn-ball-eight { animation: fn-drop 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) 0.55s both; }
+.fn-intro .fn-eight { animation: fn-roll-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fn-intro .fn-ball { animation: none; }
+  .fn-intro .fn-eight { animation: none; }
 }
 
-/* Mobile: semifinals first, then the final */
+/* Mobile: columns stack in reading order */
 @media (max-width: 760px) {
-  .fn-stage { grid-template-columns: 1fr; }
-  .fn-match-sf1 { order: 1; }
-  .fn-match-sf2 { order: 2; }
-  .fn-final { order: 3; margin-top: 8px; }
-  .fn-ball { --size: 40px; }
-  .fn-ball-eight { --size: 84px; }
-  .fn-cue { margin-left: 52px; }
-  .fn-tag { display: none; }
-  .fn-pocket { width: 34px; height: 34px; }
-  .fn-p1, .fn-p3 { top: -17px; }
-  .fn-p4, .fn-p6 { bottom: -17px; }
-  .fn-p1, .fn-p4 { left: -17px; }
-  .fn-p3, .fn-p6 { right: -17px; }
-  .fn-p2, .fn-p5 { left: calc(50% - 17px); }
-  .fn-p2 { top: -22px; }
-  .fn-p5 { bottom: -22px; }
+  .fn-eight {
+    top: -30px;
+    right: -30px;
+    width: 140px;
+  }
+  .fn-eight > span { font-size: 2.2rem; }
+  .fn-overline { max-width: 60%; }
+  .fn-bracket { grid-template-columns: 1fr; }
+  .fn-col,
+  .fn-col:first-child,
+  .fn-col:last-child { padding: 16px 0 4px; border-left: 0; }
+  .fn-col + .fn-col { border-top: 1px solid var(--fn-line); }
 }
