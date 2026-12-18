@@ -71,7 +71,9 @@ function buildFinalNightView(state) {
   view.final = { label: 'Final', a: null, b: null, fallbackA: 'Vencedor da semifinal 1', fallbackB: 'Vencedor da semifinal 2', winner: null };
 
   const pending = state.faseGrupos.partidas.filter(p => p.status === 'pendente').length;
-  if (pending > 0) view.notes.push(pending + (pending === 1 ? ' jogo da fase de grupos ainda está' : ' jogos da fase de grupos ainda estão') + ' sem resultado.');
+  view.notes.push(pending > 0
+    ? 'Confrontos provisórios, pela classificação parcial. Ainda ' + (pending === 1 ? 'falta 1 jogo' : 'faltam ' + pending + ' jogos') + ' da fase de grupos, e as vagas só se confirmam quando os playoffs começarem.'
+    : 'Confrontos provisórios, pela classificação atual. As vagas só se confirmam quando os playoffs começarem.');
   const fourth = tabela[3], fifth = tabela[4];
   if (fourth && fifth && fourth.pontos === fifth.pontos && fourth.vitorias === fifth.vitorias) {
     view.notes.push('A 4ª vaga está empatada em pontos e vitórias. O admin escolhe quem avança.');
@@ -104,10 +106,12 @@ function _fnSide(s, fallback, result) {
     (result === 'won' ? '<span class="fn-tag">Venceu</span>' : '') + '</div>';
 }
 
-function _fnMatch(match, extraClass) {
+function _fnMatch(match, extraClass, provisional) {
   const res = k => match.winner ? (match.winner === k ? 'won' : 'lost') : null;
-  return '<div class="fn-match ' + (extraClass || '') + '">' +
-    '<h3 class="fn-match-title">' + _fnEsc(match.label) + '</h3>' +
+  return '<div class="fn-match ' + (extraClass || '') + (provisional ? ' is-provisional' : '') + '">' +
+    '<div class="fn-match-head"><h3 class="fn-match-title">' + _fnEsc(match.label) + '</h3>' +
+    (provisional ? '<span class="fn-chip" title="Pela classificação parcial. Pode mudar até o início dos playoffs.">Provisório</span>' : '') +
+    '</div>' +
     _fnSide(match.a, match.fallbackA, res('a')) +
     '<div class="fn-cue" aria-hidden="true"></div>' +
     _fnSide(match.b, match.fallbackB, res('b')) +
@@ -122,10 +126,10 @@ function buildFinalNightHtml(view) {
       '<p class="fn-sub">Venceram ' + _fnEsc(view.runnerUp ? view.runnerUp.name : '') + ' na final do ' + _fnEsc(view.nome) + ', no happy hour da AMLabs.</p>';
   } else {
     const sub = view.mode === 'playoffs'
-      ? 'Hoje, no happy hour da AMLabs. Semifinais em jogo único, e quem vence vai pra final da bola 8.'
-      : 'Semifinais e final hoje, no happy hour da AMLabs. Se a fase de grupos acabasse agora, os confrontos seriam estes.';
+      ? 'Semifinais em jogo único, e quem vence vai pra final da bola 8.'
+      : 'Semifinais e final hoje, entre um brinde e outro. As quatro melhores duplas da fase de grupos disputam o título.';
     head = '<p class="fn-overline">' + _fnEsc(view.nome) + '</p>' +
-      '<h1 class="fn-title">Dia de final</h1>' +
+      '<h1 class="fn-title">Final no happy hour</h1>' +
       '<p class="fn-sub">' + sub + '</p>';
   }
 
@@ -144,9 +148,9 @@ function buildFinalNightHtml(view) {
     '<span class="fn-pocket fn-p4"></span><span class="fn-pocket fn-p5"></span><span class="fn-pocket fn-p6"></span>' +
     '<header class="fn-head">' + head + '</header>' +
     '<div class="fn-stage">' +
-    _fnMatch(view.semis[0], 'fn-match-sf1') +
+    _fnMatch(view.semis[0], 'fn-match-sf1', view.mode === 'projection') +
     finalBlock +
-    _fnMatch(view.semis[1], 'fn-match-sf2') +
+    _fnMatch(view.semis[1], 'fn-match-sf2', view.mode === 'projection') +
     '</div>' +
     notes +
     '</div></div>';

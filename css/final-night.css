@@ -69,7 +69,7 @@
 /* Heading */
 .fn-head {
   position: relative;
-  max-width: 46rem;
+  max-width: 62rem;
   margin: 0 auto clamp(28px, 4vw, 44px);
   text-align: center;
 }
@@ -84,12 +84,13 @@
 .fn-title {
   font-family: var(--fn-display);
   font-weight: 900;
-  font-size: clamp(3.2rem, 10vw, 7rem);
+  font-size: clamp(3.2rem, 8.5vw, 6.2rem);
   line-height: 0.88;
   letter-spacing: 0.01em;
   color: var(--fn-lamp);
   text-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 0 48px rgba(255, 217, 138, 0.35);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .fn-title-champion {
@@ -120,8 +121,44 @@
   border: 1px solid rgba(247, 241, 227, 0.08);
 }
 
-.fn-match-title {
+.fn-match-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin-bottom: 12px;
+}
+
+/* Projected pairings: dashed outline plus a status chip */
+.fn-match.is-provisional {
+  border: 1px dashed rgba(247, 241, 227, 0.3);
+}
+
+.fn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(111, 168, 220, 0.55);
+  background: rgba(111, 168, 220, 0.14);
+  color: #d4e6f7;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: help;
+}
+
+.fn-chip::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fn-chalk);
+}
+
+.fn-match-title {
   font-family: var(--fn-display);
   font-weight: 700;
   font-size: 1.2rem;
@@ -233,6 +270,10 @@
   width: 100%;
   background: rgba(0, 0, 0, 0.28);
   border-color: rgba(255, 217, 138, 0.35);
+}
+
+.fn-match-final .fn-match-head {
+  justify-content: center;
 }
 
 .fn-match-final .fn-match-title {
