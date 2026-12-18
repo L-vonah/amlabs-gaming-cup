@@ -306,6 +306,67 @@
 .fn-notes p { max-width: 80ch; }
 .fn-notes p + p { margin-top: 4px; }
 
+/* Fullscreen toggle: quiet, on its own line at the bottom-right of the panel */
+.fn-fullscreen {
+  display: flex;
+  width: max-content;
+  margin: 24px 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid rgba(243, 238, 228, 0.28);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--fn-ink);
+  font: 600 0.78rem/1 var(--font-main, 'Inter', sans-serif);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.fn-fullscreen:hover { background: rgba(0, 0, 0, 0.3); border-color: rgba(243, 238, 228, 0.5); }
+.fn-fullscreen:focus-visible { outline: 2px solid var(--fn-lamp); outline-offset: 2px; }
+.fn-fullscreen svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fn-fs-exit { display: none; }
+
+/* Fullscreen state: the container covers the screen with the felt color;
+   on wide screens the panel keeps a fixed width and JS scales it to fit. */
+#finalNight.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  overflow: hidden;
+  background: var(--fn-field);
+}
+#finalNight.is-fullscreen .fn {
+  flex: none;
+  border-radius: 0;
+  transform-origin: center;
+}
+#finalNight.is-fullscreen .fn-fs-enter { display: none; }
+#finalNight.is-fullscreen .fn-fs-exit { display: inline; }
+html.fn-fs-lock,
+html.fn-fs-lock body { overflow: hidden; }
+
+@media (max-width: 899px) {
+  #finalNight.is-fullscreen {
+    display: block !important;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #finalNight.is-fullscreen .fn { min-height: 100%; }
+}
+
 /* The one orchestrated moment: the 8-ball rolls into its corner on first load */
 @keyframes fn-roll-in {
   from { transform: translateX(40%) rotate(120deg); }

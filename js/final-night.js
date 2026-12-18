@@ -46,7 +46,7 @@ function isFinalNight(state) {
 
 function _fnDuplaName(time) {
   if (!time) return '';
-  return String(time.nome || '').split('|').map(s => s.trim()).filter(Boolean).join(' & ');
+  return String(time.nome || '').split('|').map(s => s.trim()).filter(Boolean).join(' | ');
 }
 
 // ------------------------------------------------------------------
@@ -240,8 +240,79 @@ function buildFinalNightHtml(view) {
     '<header class="fn-head">' + head + '</header>' +
     _fnBracket(view) +
     notes +
+    '<button type="button" class="fn-fullscreen" onclick="toggleFinalNightFullscreen()">' +
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>' +
+    '<span class="fn-fs-enter">Tela cheia</span><span class="fn-fs-exit">Sair da tela cheia</span>' +
+    '</button>' +
     '</div>';
 }
+
+// ------------------------------------------------------------------
+// Fullscreen (TV at the venue)
+// Native Fullscreen API where available; iPhone Safari has none for page
+// elements, so there the banner just covers the viewport. On wide screens
+// the panel is laid out at a fixed width and scaled to fit the screen.
+// ------------------------------------------------------------------
+
+const FINAL_NIGHT_FS_WIDTH = 1280;
+
+function _fnFsContainer() {
+  return document.getElementById('finalNight');
+}
+
+function _fnIsFullscreen() {
+  const c = _fnFsContainer();
+  return !!(c && c.classList.contains('is-fullscreen'));
+}
+
+function _fnSetFullscreen(on) {
+  const c = _fnFsContainer();
+  if (!c) return;
+  c.classList.toggle('is-fullscreen', on);
+  document.documentElement.classList.toggle('fn-fs-lock', on);
+  _fnFitFullscreen();
+}
+
+function _fnFitFullscreen() {
+  const c = _fnFsContainer();
+  const panel = c && c.firstElementChild;
+  if (!panel) return;
+  if (!_fnIsFullscreen()) {
+    panel.style.width = '';
+    panel.style.transform = '';
+    return;
+  }
+  const wide = window.innerWidth >= 900;
+  panel.style.transform = '';
+  panel.style.width = wide ? FINAL_NIGHT_FS_WIDTH + 'px' : '100%';
+  if (!wide) return;
+  const scale = Math.min(window.innerWidth / FINAL_NIGHT_FS_WIDTH, window.innerHeight / panel.offsetHeight);
+  panel.style.transform = 'scale(' + scale.toFixed(3) + ')';
+}
+
+function toggleFinalNightFullscreen() {
+  const c = _fnFsContainer();
+  if (!c) return;
+  if (_fnIsFullscreen()) {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => _fnSetFullscreen(false));
+    else _fnSetFullscreen(false);
+    return;
+  }
+  if (c.requestFullscreen && document.fullscreenEnabled) {
+    c.requestFullscreen().then(() => _fnSetFullscreen(true)).catch(() => _fnSetFullscreen(true));
+  } else {
+    _fnSetFullscreen(true);
+  }
+}
+window.toggleFinalNightFullscreen = toggleFinalNightFullscreen;
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && _fnIsFullscreen()) _fnSetFullscreen(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && _fnIsFullscreen() && !document.fullscreenElement) _fnSetFullscreen(false);
+});
+window.addEventListener('resize', _fnFitFullscreen);
 
 // ------------------------------------------------------------------
 // Hook into the home renderer
@@ -256,6 +327,7 @@ function renderFinalNight() {
   const state = AppState.loadReadOnly();
   const view = isFinalNight(state) ? buildFinalNightView(state) : null;
   if (!view) {
+    if (_fnIsFullscreen()) toggleFinalNightFullscreen();
     container.style.display = 'none';
     container.innerHTML = '';
     if (hero) hero.style.display = '';
@@ -272,6 +344,7 @@ function renderFinalNight() {
     container.firstElementChild.classList.add('fn-intro');
     _finalNightAnimated = true;
   }
+  _fnFitFullscreen();
 }
 
 if (typeof renderHome === 'function') {
